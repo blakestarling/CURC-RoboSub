@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Publish a heartbeat to verify the ROS workspace without vehicle hardware."""
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.parameter import Parameter
+from std_msgs.msg import String
+
+
+def main():
+    rclpy.init()
+    try:
+        node = rclpy.create_node('baseline_heartbeat')
+        try:
+            node.declare_parameter('message', Parameter.Type.STRING)
+            message = String(data=node.get_parameter('message').value)
+            publisher = node.create_publisher(String, 'heartbeat', 10)
+            node.create_timer(1.0, lambda: publisher.publish(message))
+            rclpy.spin(node)
+        except (KeyboardInterrupt, ExternalShutdownException):
+            pass
+        finally:
+            node.destroy_node()
+    finally:
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,3 @@
+/robosub/baseline/baseline_heartbeat:
+  ros__parameters:
+    message: 'override from smoke test'
